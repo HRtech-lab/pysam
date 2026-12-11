@@ -45,6 +45,27 @@ happening, use the option ``multiple_iterators=True`` when calling
 a fetch() method. This will return an iterator on a newly opened
 file.
 
+How can I suppress HTSlib warnings?
+===================================
+
+HTSlib writes its diagnostics to standard error. Python's
+``warnings.filterwarnings()`` does not control these messages. If you
+expect a warning and want to keep error messages visible, set the
+HTSlib verbosity to ``1`` (errors only) while opening the file::
+
+    import pysam
+
+    previous = pysam.set_verbosity(1)
+    try:
+        with pysam.AlignmentFile("example.sam", "r") as samfile:
+            header = samfile.header
+    finally:
+        pysam.set_verbosity(previous)
+
+This setting controls diagnostics by severity and is shared across
+the process. Other threads using pysam will see the change until
+the previous value is restored.
+
 pysam coordinates are wrong
 ===========================
 
